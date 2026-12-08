@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0
+
+Preparada em 08/12/2026; ainda não publicada.
+
+- CST-IBS/CBS e cClassTrib: espelho das 18 situações CST e 173 classificações da
+  IT 2025.002 v1.71, com indicadores, percentuais de redução, documentos permitidos,
+  vigências, fonte oficial e metadados do Ato Técnico Conjunto RFB/CGIBS nº 10/2026.
+- Reforma IBS/CBS: sugestões por prefixo NCM para os Anexos I, VII, VIII e XV da LC
+  214/2025, com exclusões legais e entre anexos; NCMs fora desses anexos sugerem
+  a classificação de tributação integral `000001`.
+- API pública `cclasstrib.get`, `search`, `cst` e `is_valid`, além de
+  `reforma.suggest_by_ncm`; novos comandos `brfiscal cclasstrib buscar|sugerir`.
+- Integração Django opcional: modelos `Cst` e `CClassTrib`, migração, carga idempotente
+  e traduções `pt_BR`.
+- Inclusão de scripts reproduzíveis para regenerar os espelhos usando as fontes oficiais.
+
 ## 0.1.0
 
 Publicada em 26/11/2026.

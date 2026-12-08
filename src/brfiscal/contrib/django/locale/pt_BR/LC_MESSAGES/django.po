@@ -1,0 +1,158 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: brfiscal 0.2.0\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Tax tables"
+msgstr "Tabelas fiscais"
+
+msgid "table name"
+msgstr "nome da tabela"
+
+msgid "valid from"
+msgstr "vigente desde"
+
+msgid "legal act"
+msgstr "ato legal"
+
+msgid "source URL"
+msgstr "URL da fonte"
+
+msgid "record count"
+msgstr "quantidade de registros"
+
+msgid "loaded at"
+msgstr "carregado em"
+
+msgid "table version"
+msgstr "versão da tabela"
+
+msgid "table versions"
+msgstr "versões das tabelas"
+
+msgid "NCM code"
+msgstr "código NCM"
+
+msgid "description"
+msgstr "descrição"
+
+msgid "complete description"
+msgstr "descrição completa"
+
+msgid "valid through"
+msgstr "vigente até"
+
+msgid "active"
+msgstr "ativo"
+
+msgid "False when the item is no longer in the current table."
+msgstr "Falso quando o item não estiver mais na tabela vigente."
+
+msgid "NCM item"
+msgstr "item NCM"
+
+msgid "NCM items"
+msgstr "itens NCM"
+
+msgid "CEST code"
+msgstr "código CEST"
+
+msgid "segment"
+msgstr "segmento"
+
+msgid "annex item"
+msgstr "item do anexo"
+
+msgid "CEST item"
+msgstr "item CEST"
+
+msgid "CEST items"
+msgstr "itens CEST"
+
+msgid "CEST"
+msgstr "CEST"
+
+msgid "NCM prefix"
+msgstr "prefixo NCM"
+
+msgid "NCM prefix in CEST"
+msgstr "prefixo NCM no CEST"
+
+msgid "NCM prefixes in CEST"
+msgstr "prefixos NCM no CEST"
+
+msgid "IBS/CBS CST code"
+msgstr "código CST-IBS/CBS"
+
+msgid "additional source fields"
+msgstr "campos adicionais da fonte"
+
+msgid "IBS/CBS CST"
+msgstr "CST-IBS/CBS"
+
+msgid "IBS/CBS CSTs"
+msgstr "CSTs de IBS/CBS"
+
+msgid "cClassTrib code"
+msgstr "código cClassTrib"
+
+msgid "name"
+msgstr "nome"
+
+msgid "rate type"
+msgstr "tipo de alíquota"
+
+msgid "IBS rate reduction (%)"
+msgstr "redução da alíquota do IBS (%)"
+
+msgid "CBS rate reduction (%)"
+msgstr "redução da alíquota da CBS (%)"
+
+msgid "indicators"
+msgstr "indicadores"
+
+msgid "permitted fiscal documents"
+msgstr "documentos fiscais permitidos"
+
+msgid "annex"
+msgstr "anexo"
+
+msgid "legal reference"
+msgstr "referência legal"
+
+msgid "cClassTrib item"
+msgstr "item cClassTrib"
+
+msgid "cClassTrib items"
+msgstr "itens cClassTrib"
+
+msgid "Load or update tax tables in the database from the package mirrors."
+msgstr "Carrega ou atualiza as tabelas fiscais no banco a partir dos espelhos do pacote."
+
+msgid "ncm, cest, cst, cclasstrib (default: all)"
+msgstr "ncm, cest, cst, cclasstrib (padrão: todas)"
+
+msgid "Download official tables before loading (to $BRFISCAL_DADOS or --destino)."
+msgstr "Baixa as tabelas oficiais antes de carregar (em $BRFISCAL_DADOS ou --destino)."
+
+msgid "Directory for downloaded mirrors."
+msgstr "Diretório para os espelhos baixados."
+
+msgid "Unknown tables: %(tables)s"
+msgstr "Tabelas desconhecidas: %(tables)s"
+
+msgid "Use --destino or set BRFISCAL_DADOS for --baixar."
+msgstr "Use --destino ou defina BRFISCAL_DADOS para --baixar."
+
+msgid "Downloading %(table)s to %(path)s..."
+msgstr "Baixando %(table)s para %(path)s..."
+
+msgid "%(table)s: %(error)s"
+msgstr "%(table)s: %(error)s"
+
+msgid "%(table)s: %(total)s records loaded."
+msgstr "%(table)s: %(total)s registros carregados."

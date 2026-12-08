@@ -1,4 +1,4 @@
-"""Carrega o espelho da lib nas tabelas do banco (upsert + desativa o que saiu)."""
+"""Load package mirrors into the database and deactivate removed records."""
 
 from __future__ import annotations
 
@@ -6,11 +6,12 @@ from datetime import date
 
 from django.db import transaction
 
+from brfiscal import cclasstrib as cclasstrib_mod
 from brfiscal import cest as cest_mod
 from brfiscal import ncm as ncm_mod
 from brfiscal._tabela import Metadados
 
-from .models import Cest, CestNcm, Ncm, VersaoTabela
+from .models import CClassTrib, Cest, CestNcm, Cst, Ncm, VersaoTabela
 
 LOTE = 2000
 
@@ -30,7 +31,7 @@ def _versao(nome: str, meta: Metadados) -> None:
 @transaction.atomic
 def carregar_ncm() -> int:
     itens = ncm_mod.todos()
-    # Tudo que não vier no espelho atual fica inativo; o upsert reativa o que veio.
+    # Records absent from the current mirror are deactivated; upserts reactivate current records.
     Ncm.objects.update(ativo=False)
     objs = [
         Ncm(
@@ -68,7 +69,7 @@ def carregar_cest() -> int:
         unique_fields=["codigo"],
         update_fields=["descricao", "segmento", "item", "ativo"],
     )
-    # CestNcm é espelho puro da tabela: recria inteiro.
+    # CestNcm is a pure mirror of the table and is rebuilt on every load.
     CestNcm.objects.all().delete()
     CestNcm.objects.bulk_create(
         [CestNcm(cest_id=c.codigo, ncm_prefixo=n) for c in itens for n in c.ncms],
@@ -78,4 +79,81 @@ def carregar_cest() -> int:
     return len(itens)
 
 
-CARREGADORES = {"ncm": carregar_ncm, "cest": carregar_cest}
+def _carregar_cst() -> int:
+    itens = cclasstrib_mod.todos_cst()
+    Cst.objects.update(ativo=False)
+    Cst.objects.bulk_create(
+        [
+            Cst(codigo=item.codigo, descricao=item.descricao, extra=item.extra, ativo=True)
+            for item in itens
+        ],
+        batch_size=LOTE,
+        update_conflicts=True,
+        unique_fields=["codigo"],
+        update_fields=["descricao", "extra", "ativo"],
+    )
+    _versao("cst", cclasstrib_mod.metadados_cst())
+    return len(itens)
+
+
+@transaction.atomic
+def carregar_cst() -> int:
+    return _carregar_cst()
+
+
+@transaction.atomic
+def carregar_cclasstrib() -> int:
+    _carregar_cst()
+    itens = cclasstrib_mod.todos()
+    CClassTrib.objects.update(ativo=False)
+    CClassTrib.objects.bulk_create(
+        [
+            CClassTrib(
+                codigo=item.codigo,
+                cst_id=item.cst,
+                nome=item.nome,
+                descricao=item.descricao,
+                tipo_aliquota=item.tipo_aliquota,
+                p_red_ibs=item.p_red_ibs,
+                p_red_cbs=item.p_red_cbs,
+                indicadores=item.indicadores,
+                documentos=sorted(item.documentos),
+                inicio_vigencia=item.inicio_vigencia,
+                fim_vigencia=item.fim_vigencia,
+                anexo=item.anexo or "",
+                link=item.link,
+                extra=item.extra,
+                ativo=True,
+            )
+            for item in itens
+        ],
+        batch_size=LOTE,
+        update_conflicts=True,
+        unique_fields=["codigo"],
+        update_fields=[
+            "cst",
+            "nome",
+            "descricao",
+            "tipo_aliquota",
+            "p_red_ibs",
+            "p_red_cbs",
+            "indicadores",
+            "documentos",
+            "inicio_vigencia",
+            "fim_vigencia",
+            "anexo",
+            "link",
+            "extra",
+            "ativo",
+        ],
+    )
+    _versao("cclasstrib", cclasstrib_mod.metadados())
+    return len(itens)
+
+
+CARREGADORES = {
+    "ncm": carregar_ncm,
+    "cest": carregar_cest,
+    "cst": carregar_cst,
+    "cclasstrib": carregar_cclasstrib,
+}

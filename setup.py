@@ -73,7 +73,14 @@ setup(
     long_description=f"{read('README.md')}\n\n{read('CHANGELOG.md')}",
     long_description_content_type="text/markdown",
     name="brfiscal",
-    package_data={"brfiscal": ["dados/*.json.gz", "py.typed"]},
+    package_data={
+        "brfiscal": [
+            "dados/*.json.gz",
+            "py.typed",
+            "contrib/django/locale/*/LC_MESSAGES/*.mo",
+            "contrib/django/locale/*/LC_MESSAGES/*.po",
+        ]
+    },
     package_dir={"": "src"},
     packages=find_namespace_packages(where="src", include=["brfiscal", "brfiscal.*"]),
     project_urls={
