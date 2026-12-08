@@ -15,6 +15,9 @@ Preparada em 08/12/2026; ainda não publicada.
 - Integração Django opcional: modelos `Cst` e `CClassTrib`, migração, carga idempotente
   e traduções `pt_BR`.
 - Inclusão de scripts reproduzíveis para regenerar os espelhos usando as fontes oficiais.
+- Espelhos CST/cClassTrib regenerados da planilha local IT 2025.002 v1.71 (abas
+  `cClass 2026-09-01` e `CST 2026-09-01`), publicada pelo Ato Técnico Conjunto
+  RFB/CGIBS nº 10/2026; datas seriais do Excel convertidas para ISO.
 
 ## 0.1.0
 

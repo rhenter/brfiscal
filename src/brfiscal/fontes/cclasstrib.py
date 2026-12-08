@@ -128,8 +128,8 @@ def converter(
     with zipfile.ZipFile(BytesIO(bruto)) as arquivo:
         shared = _shared_strings(arquivo)
         paths = _sheet_paths(arquivo)
-        cclass_sheet = next(name for name in paths if name.startswith("cClass "))
-        cst_sheet = next(name for name in paths if name.startswith("CST "))
+        cclass_sheet = "cClass 2026-09-01"
+        cst_sheet = "CST 2026-09-01"
         cclass_rows = _rows(arquivo, paths[cclass_sheet], shared)
         cst_rows = _rows(arquivo, paths[cst_sheet], shared)
 
@@ -185,7 +185,10 @@ def converter(
                 "f": _date(dados.get("dFimVig")),
                 "anexo": str(dados.get("ANEXO") or ""),
                 "link": str(dados.get("Link") or ""),
-                "extra": outros,
+                "extra": {
+                    key: _date(value) if key == "DataAtualização" else value
+                    for key, value in outros.items()
+                },
             }
         )
 
