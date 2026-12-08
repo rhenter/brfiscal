@@ -1,12 +1,13 @@
 """brfiscal - tabelas fiscais brasileiras com espelho local versionado.
 
-Tabelas disponíveis: :mod:`brfiscal.ncm`, :mod:`brfiscal.cest`.
+Tabelas disponíveis: :mod:`brfiscal.ncm`, :mod:`brfiscal.cest` e
+:mod:`brfiscal.cclasstrib`.
 """
 
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _version
 
-from . import cest, ncm
+from . import cclasstrib, cest, ncm, reforma
 from ._tabela import DadosIndisponiveis, Metadados, Resultado, configurar
 
 try:
@@ -20,6 +21,8 @@ __all__ = [
     "Resultado",
     "__version__",
     "cest",
+    "cclasstrib",
     "configurar",
     "ncm",
+    "reforma",
 ]

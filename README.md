@@ -6,8 +6,8 @@ Tabelas fiscais brasileiras para Python, com **espelho local versionado** das fo
 oficiais, **busca por descrição** e **validação**. Funciona em qualquer projeto Python;
 a integração com Django é opcional.
 
-> Status: alpha (0.1). NCM e CEST embutidas. Outras tabelas (CFOP, CST/CSOSN,
-> natureza da receita PIS/COFINS, cClassTrib IBS/CBS…) estão no roadmap.
+> Status: alpha (0.2.0). NCM, CEST, CST-IBS/CBS e cClassTrib embutidas. CFOP,
+> CST/CSOSN de ICMS, PIS/COFINS e outras tabelas continuam no roadmap.
 
 ## Por que
 
@@ -49,6 +49,42 @@ cest.validar_par("19053100", "1705700")   # ValidacaoPar(situacao=..., sugestoes
 ncm.metadados()  # Metadados(vigencia='2026-11-26', ato='Resolução Gecex nº 926/2026', ...)
 ```
 
+### IBS/CBS: CST e cClassTrib
+
+```python
+from datetime import date
+
+from brfiscal import cclasstrib, reforma
+
+item = cclasstrib.get("200003")
+item.cst                         # '200'
+item.nome                        # nome oficial da classificação
+item.p_red_ibs, item.p_red_cbs   # percentuais da tabela
+item.indicadores                 # indicadores ind_g* oficiais
+item.documentos                  # documentos fiscais permitidos
+
+cclasstrib.cst("200")            # descrição do CST-IBS/CBS
+cclasstrib.search("alimentação humana", document="NFCe")
+cclasstrib.is_valid(
+    "200", "200003", on=date(2026, 9, 1), document="NFCe"
+)                                # (True, None) ou (False, motivo)
+
+reforma.suggest_by_ncm("1006.30")
+# [{'cclasstrib': '200003', 'cst': '200', 'anexo': 'I', 'motivo': ...}]
+```
+
+`cclasstrib.get` retorna os dados oficiais da IT 2025.002 v1.71, incluindo as
+vigências, os indicadores e a disponibilidade por documento. `is_valid` retorna
+motivos estáveis (`code_not_found`, `out_of_validity`, `cst_mismatch` ou
+`document_not_allowed`) para pares que não podem ser usados na data/documento.
+
+`reforma.suggest_by_ncm` procura prefixos NCM nos Anexos I, VII, VIII e XV da LC
+214/2025, aplica exclusões explícitas e referências entre anexos, e retorna todas
+as classificações que correspondem. Quando o NCM não está nesses anexos, sugere
+`000001` (tributação integral). Restrições legais ligadas a características do
+produto que não podem ser inferidas somente pelo NCM permanecem na descrição do
+item: confirme o enquadramento do produto com a contabilidade.
+
 ### Importante: a busca **sugere**, não decide
 
 - A busca compara o nome do produto com o texto oficial da NCM (mais uma lista de
@@ -69,8 +105,11 @@ Para atualizar sem esperar uma nova versão:
 export BRFISCAL_DADOS=/var/lib/brfiscal
 brfiscal atualizar ncm      # baixa do Portal Único Siscomex
 brfiscal atualizar cest     # lê a página do Convênio ICMS 142/2018 no Confaz
+brfiscal atualizar cclasstrib  # baixa a planilha oficial CST/cClassTrib
 brfiscal info               # mostra vigência de cada tabela
 brfiscal buscar ncm "papel higienico"
+brfiscal cclasstrib buscar "alimentação humana"
+brfiscal cclasstrib sugerir 10063011
 ```
 
 Se `BRFISCAL_DADOS` (ou `brfiscal.configurar(caminho)`) tiver um espelho, ele tem
@@ -80,6 +119,8 @@ prioridade sobre o embutido.
 | --- | --- | --- |
 | NCM | Receita Federal / Portal Único Siscomex | JSON |
 | CEST | Convênio ICMS 142/2018 (Confaz), anexos II a XXVI | HTML |
+| CST/cClassTrib | IT 2025.002 v1.71 (SVRS; Ato Técnico Conjunto RFB/CGIBS nº 10/2026, publicado em 28/10/2026) | XLSX |
+| Anexos de redução IBS/CBS | Lei Complementar nº 214/2025, texto oficial do Planalto | HTML |
 
 ## Django
 
@@ -91,12 +132,14 @@ INSTALLED_APPS = [..., "brfiscal.contrib.django"]
 
 ```bash
 python manage.py migrate
-python manage.py brfiscal_carregar            # carrega NCM e CEST do espelho no banco
-python manage.py brfiscal_carregar --baixar   # baixa NCM e CEST vigentes antes de carregar
+python manage.py brfiscal_carregar            # carrega todas as tabelas do espelho no banco
+python manage.py brfiscal_carregar cclasstrib # carrega CSTs e cClassTrib
+python manage.py brfiscal_carregar --baixar   # baixa as tabelas oficiais antes de carregar
 ```
 
-Models: `Ncm`, `Cest`, `CestNcm` (NCMs/prefixos de cada CEST) e `VersaoTabela`.
-A carga é idempotente: atualiza o que mudou e marca `ativo=False` o que saiu da tabela.
+Models: `Ncm`, `Cest`, `CestNcm` (NCMs/prefixos de cada CEST), `Cst`,
+`CClassTrib` e `VersaoTabela`. A carga é idempotente: atualiza o que mudou e marca
+`ativo=False` o que saiu da tabela; carregar `CClassTrib` também atualiza seus CSTs.
 
 Campos e validadores para os seus models:
 
@@ -116,10 +159,11 @@ class Produto(models.Model):
 
 - [x] NCM com hierarquia, descrição completa e vigência
 - [x] CEST: importação dos anexos II a XXVI do Convênio 142/2018
+- [x] CST-IBS/CBS e cClassTrib (IT 2025.002 v1.71), com vigência e indicadores
+- [x] Sugestões por NCM para os Anexos I, VII, VIII e XV da LC 214/2025
 - [ ] CFOP, com conversão saída → entrada (5102 → 1102)
 - [ ] CST/CSOSN de ICMS, CST de PIS/COFINS e IPI
 - [ ] Natureza da receita PIS/COFINS (tabelas 4.3.x do SPED), ligada ao NCM
-- [ ] cClassTrib e CST de IBS/CBS (reforma tributária)
 - [ ] cBenef por UF, enquadramento do IPI, código ANP, unidades de medida
 - [ ] Busca melhor: base de exemplos "nome do produto → NCM" contribuída pela comunidade
 
@@ -133,6 +177,17 @@ make test      # pytest
 make lint      # ruff
 make release   # build, twine check, tag com a versão do CHANGELOG.md e upload no PyPI
 ```
+
+Para regenerar os dados de desenvolvimento, use as planilhas e o HTML oficiais já
+baixados localmente:
+
+```bash
+python scripts/importar_cclasstrib.py /caminho/Tabela-IT-2025.002-v1.71.xlsx
+python scripts/importar_anexos_lc214.py /caminho/lcp214.htm
+```
+
+Esses comandos atualizam somente os espelhos locais. A versão `0.2.0` está em
+preparação e não foi publicada no PyPI.
 
 A versão do pacote vem do primeiro `## X.Y.Z` do `CHANGELOG.md` (`make version` mostra).
 
